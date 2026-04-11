@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Product Detail</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #667eea, #764ba2);
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            width: 60%;
+            margin: 50px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+
+        .product-name {
+            font-size: 24px;
+            font-weight: bold;
+            color: #444;
+        }
+
+        .price {
+            color: green;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .category {
+            color: #666;
+            font-style: italic;
+        }
+
+        .rating {
+            color: orange;
+        }
+
+        .images {
+            margin-top: 15px;
+        }
+
+        .images img {
+            width: 120px;
+            border-radius: 8px;
+            margin-right: 10px;
+            transition: transform 0.3s;
+        }
+
+        .images img:hover {
+            transform: scale(1.1);
+        }
+
+        .error {
+            color: red;
+            text-align: center;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Product Detail</h2>
+    <div id="product"></div>
+</div>
+
+<script>
+async function loadProduct() {
+
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("id");
+
+    console.log("ID:", id);
+
+    if (!id) {
+        document.getElementById("product").innerHTML = "<p class='error'>ID not found ❌</p>";
+        return;
+    }
+
+    try {
+        let res = await fetch(`http://localhost:8080/api/products/${id}`);
+        let p = await res.json();
+
+        let html = `
+            <div class="product-card">
+                <p class="product-name">${p.name}</p>
+                <p>${p.description}</p>
+                <p class="price"> ${p.price}</p>
+                <p class="category"> ${p.category}</p>
+                <p class="rating"> ${p.rating}</p>
+                <div class="images">
+        `;
+
+        if (p.imageUrls && p.imageUrls.length > 0) {
+            p.imageUrls.forEach(img => {
+                html += `<img src="${img}" />`;
+            });
+        }
+
+        html += `</div></div>`;
+
+        document.getElementById("product").innerHTML = html;
+
+    } catch (error) {
+        console.error("Error:", error);
+        document.getElementById("product").innerHTML = "<p class='error'>Error loading product ❌</p>";
+    }
+}
+
+loadProduct();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Product Search</title>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #1d2b64, #f8cdda);
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            width: 70%;
+            margin: 50px auto;
+            background: #fff;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .search-box {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: 60%;
+            padding: 10px;
+            border-radius: 8px 0 0 8px;
+            border: 1px solid #ccc;
+            outline: none;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            background: #667eea;
+            color: white;
+            border-radius: 0 8px 8px 0;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #5a67d8;
+        }
+
+        .product-card {
+            border: 1px solid #eee;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            transition: 0.3s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .price {
+            color: green;
+            font-weight: bold;
+        }
+
+        .view-btn {
+            margin-top: 10px;
+            background: #28a745;
+            border-radius: 5px;
+        }
+
+        .view-btn:hover {
+            background: #218838;
+        }
+
+        .no-data {
+            text-align: center;
+            color: red;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2> Search Products</h2>
+
+    <div class="search-box">
+        <input type="text" id="keyword" placeholder="Search product...">
+        <button onclick="searchProducts()">Search</button>
+    </div>
+
+    <div id="results"></div>
+</div>
+
+<script>
+async function searchProducts() {
+
+    let keyword = document.getElementById("keyword").value;
+
+    if (!keyword) {
+        document.getElementById("results").innerHTML = "<p class='no-data'>Enter keyword ❗</p>";
+        return;
+    }
+
+    let res = await fetch(`http://localhost:8080/api/products/search?keyword=${keyword}&page=0`);
+    let data = await res.json();
+
+    let html = "";
+
+    if (data.content.length === 0) {
+        html = "<p class='no-data'>No products found ❌</p>";
+    } else {
+        data.content.forEach(p => {
+            html += `
+                <div class="product-card">
+                    <h3>${p.name}</h3>
+                    <p class="price"> ${p.price}</p>
+                    <button class="view-btn" onclick="viewProduct(${p.id})">View</button>
+                </div>
+            `;
+        });
+    }
+
+    document.getElementById("results").innerHTML = html;
+}
+
+function viewProduct(id) {
+    window.location.href = "product.html?id=" + id;
+}
+</script>
+
+</body>
+</html>
